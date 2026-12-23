@@ -21,8 +21,18 @@
     return "https://www.youtube-nocookie.com/embed/" + v.id + "?rel=0&playsinline=1" + (byHand ? "&autoplay=1" : "");
   }
 
-  /* One video: picture, name, length, blurb, buttons */
-  function build(v, tag, short) {
+  /* The copy button, or when it will be posted. No link to pass around until it's on YouTube. */
+  function linkOrWait(v) {
+    if (!v.id) return make("span", "wait", "Will be posted on YouTube " + (v.month ? "in " + v.month : "soon"));
+    var copy = make("button", "", "Copy YouTube link");
+    copy.type = "button";
+    copy.setAttribute("aria-label", "Copy YouTube link for " + v.name);
+    copy.onclick = function () { copyLink(v); };
+    return copy;
+  }
+
+  /* One video: picture, Shorts if it has any, name, blurb, buttons */
+  function build(v, tag) {
     var li = make(tag, "item");
     li.video = v;
     var play = make("button", "play");
@@ -31,7 +41,7 @@
     var img = make("img");
     img.src = "thumbs/" + (v.thumb || v.id) + ".jpg";
     img.alt = "";
-    img.width = short ? 540 : 960; img.height = short ? 960 : 540;
+    img.width = 960; img.height = 540;
     if (tag === "li") img.loading = "lazy";
     play.append(img);
     play.onclick = function () { open(li, true); };
@@ -40,44 +50,83 @@
     go.setAttribute("aria-hidden", "true");
     play.append(go);
     if (v.button === "top-right") play.classList.add("top-right");
-    li.append(play, make(tag === "li" ? "h3" : "h2", "name", v.name));
+    li.append(play);
+    if (v.shorts) li.append(strip(li, v));
+    li.append(make(tag === "li" ? "h3" : "h2", "name", (v.pick ? "** " : "") + v.name));
     if (v.about) li.append(make("p", "about", v.about));
     if (v.note) li.append(make("p", "about note", v.note));
 
     var acts = make("div", "acts");
-    var copy = make("button", "", "Copy YouTube link");
-    copy.type = "button";
-    copy.setAttribute("aria-label", "Copy YouTube link for " + v.name);
-    copy.onclick = function () { copyLink(v); };
-    /* No link to pass around until the video is posted. */
-    acts.append(onDrive(v) ? make("span", "wait", "Will be posted on YouTube " + (v.month ? "in " + v.month : "soon")) : copy);
+    acts.append(linkOrWait(v));
     li.append(acts);
     return li;
   }
 
-  /* Plays right where it is. Only one video is open at a time. */
-  function open(li, byHand) {
+  /* Small vertical clips under a story's video. Click one and it plays big, where the video was. */
+  function strip(li, v) {
+    var row = make("div", "strip");
+    row.setAttribute("role", "group");
+    row.setAttribute("aria-label", "Shorts from " + v.name);
+    v.shorts.forEach(function (s) {
+      var b = make("button");
+      b.type = "button";
+      b.title = s.name + " (" + clock(s.secs) + ")";
+      b.setAttribute("aria-label", "Play the Short " + s.name + ", " + s.secs + " seconds");
+      var img = make("img");
+      img.src = "thumbs/" + (s.thumb || s.id) + ".jpg"; img.alt = ""; img.width = 360; img.height = 640; img.loading = "lazy";
+      b.append(img);
+      b.onclick = function () { open(li, true, b); };
+      b.short = s;
+      row.append(b);
+    });
+    return row;
+  }
+
+  /* Plays right where it is. Only one video is open at a time. "tile" is the Short that was clicked, or nothing. */
+  function open(li, byHand, tile) {
     if (openItem) close(openItem);
-    var v = li.video;
-    var frame = make("div", "frame");
-    var f = make("iframe");
-    f.src = player(v, byHand);
-    f.title = v.name;
-    f.allow = "autoplay; clipboard-write; encrypted-media; picture-in-picture; fullscreen";
-    f.allowFullscreen = true;
-    f.referrerPolicy = "strict-origin-when-cross-origin";
+    var v = li.video, s = tile && tile.short, now = s || v;
+    var frame = make("div", "frame" + (s ? " tall" : ""));
+    var f;
+    if (now.file) {
+      f = make("video");
+      f.src = now.file; f.poster = "thumbs/" + now.thumb + ".jpg";
+      f.controls = true; f.setAttribute("controlsList", "nodownload"); f.playsInline = true; f.autoplay = !!byHand;
+      f.setAttribute("aria-label", now.name);
+    } else {
+      f = make("iframe");
+      f.src = player(now, byHand);
+      f.title = now.name;
+      f.allow = "autoplay; clipboard-write; encrypted-media; picture-in-picture; fullscreen";
+      f.allowFullscreen = true;
+      f.referrerPolicy = "strict-origin-when-cross-origin";
+    }
     frame.append(f);
     li.querySelector(".play").hidden = true;
     li.querySelector(".play").style.display = "none";
     li.prepend(frame);
     li.classList.add("open");
-    var yt = make("a", "extra", "Watch on YouTube");
-    yt.href = "https://youtu.be/" + v.id; yt.target = "_blank"; yt.rel = "noopener";
+
+    var acts = li.querySelector(".acts");
+    if (s) {
+      li.classList.add("on-short");
+      tile.setAttribute("aria-current", "true");
+      acts = make("div", "acts extra");
+      acts.append(linkOrWait(s));
+      var full = make("button", "", "Watch the full story");
+      full.type = "button";
+      full.onclick = function () { open(li, true); };
+      acts.append(full);
+      li.append(make("p", "name extra", s.name), make("p", "about extra", "A Short from " + v.name), acts);
+    } else if (v.id) {
+      var yt = make("a", "extra", "Watch on YouTube");
+      yt.href = "https://youtu.be/" + v.id; yt.target = "_blank"; yt.rel = "noopener";
+      acts.append(yt);
+    }
     var x = make("button", "extra", "Close video");
     x.type = "button";
-    x.onclick = function () { close(li); li.querySelector(".play").focus(); };
-    if (!onDrive(v)) li.querySelector(".acts").append(yt);
-    li.querySelector(".acts").append(x);
+    x.onclick = function () { close(li); (tile || li.querySelector(".play")).focus(); };
+    acts.append(x);
     openItem = li;
     f.focus({ preventScroll: true });
     var r = li.getBoundingClientRect();
@@ -88,7 +137,8 @@
     li.querySelectorAll(".extra").forEach(function (e) { e.remove(); });
     li.querySelector(".play").hidden = false;
     li.querySelector(".play").style.display = "";
-    li.classList.remove("open");
+    li.classList.remove("open", "on-short");
+    li.querySelectorAll("[aria-current]").forEach(function (e) { e.removeAttribute("aria-current"); });
     openItem = null;
   }
 
@@ -121,19 +171,17 @@
     var list = $("list");
     list.textContent = "";
 
-    var groups = data.events.slice();
-    if (data.shorts.length) groups.unshift({ title: "Shorts", videos: data.shorts, shorts: true });
-    groups.forEach(function (g) {
+    data.events.forEach(function (g) {
       var found = g.videos.filter(function (v) {
         /* The newest video is already at the top, so it only joins the list during a search. */
         return (looking || v.name !== data.newest) && matches(v, words);
       });
       if (!found.length) return;
       n += found.length;
-      var s = make("section", "event" + (g.shorts ? " shorts" : ""));
+      var s = make("section", "event");
       var h = make("h2", "", g.title);
       var ul = make("ul", "grid");
-      found.forEach(function (v) { ul.append(build(v, "li", g.shorts)); });
+      found.forEach(function (v) { ul.append(build(v, "li")); });
       s.append(h, ul);
       list.append(s);
     });
@@ -158,7 +206,6 @@
   }
 
   data.events.forEach(function (e) { e.videos.forEach(function (v) { v.event = e.title; }); });
-  data.shorts.forEach(function (v) { v.event = "Shorts"; });
 
   Object.keys(data.topics).concat("quick").forEach(function (key) {
     var b = make("button", "", data.topics[key] || "Under 3 minutes");
