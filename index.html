@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cru High School Video Testimony Project</title>
+<meta name="description" content="Student stories from Cru High School, ready to watch and share.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#FFD000">
+<link rel="icon" href="img/cru-symbol.svg">
+<link rel="preload" href="fonts/sora.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#stories">Skip to the videos</a>
+
+<header class="top">
+  <div class="wrap top-grid">
+    <div class="intro">
+      <img class="logo" src="img/cru-brandmark-black.png" alt="Cru" width="76">
+      <h1>Cru High School <span>Video Testimony Project</span></h1>
+      <form class="find" role="search" onsubmit="return false">
+        <label for="q">What do you need a story about?</label>
+        <input id="q" type="search" placeholder="Try grief, anxiety or a name" autocomplete="off">
+        <div class="topics" id="topics" role="group" aria-label="Topics"></div>
+      </form>
+    </div>
+    <div class="newest" id="newest"></div>
+  </div>
+</header>
+
+<main id="stories" class="wrap" tabindex="-1">
+  <p class="count" id="count" role="status" hidden></p>
+  <div id="list"></div>
+  <noscript><p class="none">This page needs JavaScript to show the videos.</p></noscript>
+</main>
+
+<footer class="wrap end">
+  <a href="https://www.youtube.com/@cruhighschool" target="_blank" rel="noopener">See the Cru High School channel on YouTube</a>
+</footer>
+
+<div class="said" id="said" role="status" aria-live="polite"></div>
+
+<script src="videos.js"></script>
+<script src="page.js"></script>
+</body>
+</html>
