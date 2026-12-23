@@ -92,7 +92,7 @@ window.TESTIMONIES = {
       { id: "PR99N1yPt2k", name: "Joseph's Story", line: "finding hope in the dark", secs: 250, topics: ["hard", "cared"],
         about: "Joseph's life was touched deeply by the love of Jesus and people in his life who cared enough to invest in Him." },
       { id: "s0w64bX-CBI", name: "Finney's Story", line: "finding what truly matters", secs: 209, topics: ["sharing"],
-        about: "Collin found faith and purpose through Cru, transforming from a success-driven student to a leader focused on sharing God's love and living for His glory." },
+        about: "Finney found faith and purpose through Cru, transforming from a success-driven student to a leader focused on sharing God's love and living for His glory." },
       { id: "VxZIFXJReg4", name: "Chance's Story", line: "growing deeper roots", secs: 125, topics: ["sharing"],
         about: "Chance's sister's miraculous recovery deepened his faith, and through Cru he was inspired to share the gospel confidently." },
       { id: "6cLtiG1X8m0", name: "Daniel's Story", line: "turning conviction into action", secs: 149, topics: ["hard"],
@@ -107,6 +107,12 @@ window.TESTIMONIES = {
         about: "Lauren's journey of loss and faith led her to start Cru at her high school, where she now helps others find comfort and hope in God." },
       { id: "9uEENYlten4", name: "Lucas's Story", line: "learning to trust again", secs: 208, topics: ["loss", "sharing"],
         about: "Lucas found hope and purpose through Cru after a period of loss and spiritual stagnation, leading him to share his faith and inspire others in high school." }
+    ]},
+    { title: "Older testimony videos", videos: [
+      { id: "LXtJ3AGqFL4", name: "Alondra's Story", line: "pouring life into others", secs: 270, topics: ["hard"],
+        about: "At her lowest point, Alondra met God at a Cru Fastbreak event and discovered a new identity grounded in His love instead of her performance." },
+      { id: "1avwOSUbRaM", name: "Christina's Story", line: "", secs: 227, topics: ["hard", "sharing"],
+        about: "After growing up in foster care, Christina found belonging through Cru, discovered her purpose on a mission trip to Hungary, and now leads a Bible study for her cross-country team." }
     ]},
     { title: "More from Cru High School", videos: [
       { id: "mt_Qt7eCalY", name: "They Will Remember Jesus", line: "the Holberg story", button: "top-right", secs: 314, topics: ["loss"],
