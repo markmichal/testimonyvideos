@@ -63,7 +63,7 @@
     var f = make("iframe");
     f.src = player(v, byHand);
     f.title = v.name;
-    f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+    f.allow = "autoplay; clipboard-write; encrypted-media; picture-in-picture; fullscreen";
     f.allowFullscreen = true;
     f.referrerPolicy = "strict-origin-when-cross-origin";
     frame.append(f);
