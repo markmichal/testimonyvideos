@@ -45,9 +45,9 @@
     if (v.note) li.append(make("p", "about note", v.note));
 
     var acts = make("div", "acts");
-    var copy = make("button", "", "Copy link");
+    var copy = make("button", "", "Copy YouTube link");
     copy.type = "button";
-    copy.setAttribute("aria-label", "Copy link to " + v.name);
+    copy.setAttribute("aria-label", "Copy YouTube link for " + v.name);
     copy.onclick = function () { copyLink(v); };
     /* No link to pass around until the video is posted. */
     acts.append(onDrive(v) ? make("span", "wait", "Will be posted on YouTube " + (v.month ? "in " + v.month : "soon")) : copy);
@@ -103,7 +103,7 @@
     var url = "https://youtu.be/" + v.id;
     var failed = function () { say("Could not copy. The link is " + url); };
     if (!navigator.clipboard) return failed();
-    navigator.clipboard.writeText(url).then(function () { say("Link copied: " + v.name); }, failed);
+    navigator.clipboard.writeText(url).then(function () { say("YouTube link copied: " + v.name); }, failed);
   }
 
   function matches(v, words) {

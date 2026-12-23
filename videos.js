@@ -17,7 +17,7 @@
   Then save the thumbnail as thumbs/<id>.jpg, or thumbs/<thumb>.jpg (960 x 540).
 
   WHEN A DRIVE VIDEO GOES ON YOUTUBE: change  drive: "..."  to  id: "<YouTube letters>".
-  That one change swaps the player and brings back the Copy link button (until then it says "Will be posted on YouTube in July 2027", or "soon" with no month).
+  That one change swaps the player and brings back the "Copy YouTube link" button (until then it says "Will be posted on YouTube in July 2027", or "soon" with no month).
   Leave thumb alone, and save the real thumbnail over thumbs/<thumb>.jpg.
   Then run  python3 publish.py --check  to see that every video opens.
 
